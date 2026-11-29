@@ -3,7 +3,7 @@ import './globals.css'
 import { Providers } from './providers'
 
 export const metadata: Metadata = {
-  title: 'Corporación Marin',
+  title: 'Corporación ISM Consulting',
   description: 'Sistema personal de productividad y trading',
 }
 

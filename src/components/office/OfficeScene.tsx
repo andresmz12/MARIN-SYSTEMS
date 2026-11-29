@@ -583,7 +583,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
       sg.fillStyle = '#2f3b5c'
       sg.font = '800 150px system-ui, -apple-system, sans-serif'
       sg.textBaseline = 'middle'
-      sg.fillText('Corporación Marin', 10, 120)
+      sg.fillText('Corporación ISM Consulting', 10, 120, 1380)
       sg.fillStyle = '#b8863b'
       sg.fillRect(14, 218, 520, 10)
     }
@@ -1766,7 +1766,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
         g.fillStyle = '#2f3b5c'
         g.font = '800 120px system-ui, sans-serif'
         g.textBaseline = 'middle'
-        g.fillText('Corporación Marin', 30, 100)
+        g.fillText('Corporación ISM Consulting', 30, 100, 970)
         g.fillStyle = '#b8863b'
         g.fillRect(34, 180, 380, 12)
       })
@@ -1957,7 +1957,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
       g.fillRect(0, 0, W, H)
       g.fillStyle = '#e8ecf6'
       g.font = '700 26px sans-serif'
-      g.fillText('Dirección · Corporación Marin', 28, 46)
+      g.fillText('Dirección · Corporación ISM Consulting', 28, 46, W - 56)
       g.fillStyle = '#8d9ac0'
       g.font = '500 20px sans-serif'
       g.fillText('Lo que necesita tu decisión hoy', 28, 74)
@@ -2681,7 +2681,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
             if (h && h.distance < 7 && (!best || h.distance < best.dist)) best = { name: o.a.name, dist: h.distance }
           }
           const hc = ray.intersectObject(cg, true)[0]
-          if (hc && hc.distance < 8 && (!best || hc.distance < best.dist)) best = { name: 'Dirección · Corporación Marin', dist: hc.distance }
+          if (hc && hc.distance < 8 && (!best || hc.distance < best.dist)) best = { name: 'Dirección · Corporación ISM Consulting', dist: hc.distance }
           lookRef.current.textContent = best && !live.current.hideNames ? best.name : ''
           lookRef.current.style.opacity = best && !live.current.hideNames ? '1' : '0'
         }
@@ -2739,7 +2739,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
   if (selectedId === 'ceo') {
     popContent = {
       title: 'Dirección',
-      subtitle: 'Corporación Marin · oficina de cristal',
+      subtitle: 'Corporación ISM Consulting · oficina de cristal',
       status: 'En su puesto',
       pill: 'bg-emerald-100 text-emerald-700',
       text: `${ceo.pending} por aprobar · ${ceo.problems} con problemas · ${ceo.working} trabajando`,

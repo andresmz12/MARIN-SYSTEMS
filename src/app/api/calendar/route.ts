@@ -34,10 +34,10 @@ export async function GET(request: NextRequest) {
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Corporación Marin//Agenda//ES',
+    'PRODID:-//Corporación ISM Consulting//Agenda//ES',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:Corporación Marin',
+    'X-WR-CALNAME:Corporación ISM Consulting',
     'X-WR-TIMEZONE:America/Bogota',
     'X-WR-CALDESC:Agenda de trading y productividad',
   ]
