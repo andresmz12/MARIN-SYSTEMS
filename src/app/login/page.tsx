@@ -97,7 +97,7 @@ export default function LoginPage() {
         </form>
 
         <p className="text-center text-xs text-gray-600 mt-8">
-          Corporación Marin v1.0 — Uso privado
+          Corporación Marin — Acceso del equipo
         </p>
       </div>
     </div>

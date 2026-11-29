@@ -7,6 +7,18 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// Miembro del equipo de la corporación: entra con su propia cuenta y trabaja sobre los datos del dueño (ownerId).
+model WorkspaceMember {
+  id        String   @id @default(cuid())
+  ownerId   String
+  userId    String   @unique
+  /// admin: todo menos personal · editor: crea y aprueba contenido · viewer: solo ver
+  role      String   @default("editor")
+  createdAt DateTime @default(now())
+
+  @@index([ownerId])
+}
+
 model User {
   id               String              @id @default(cuid())
   email            String              @unique

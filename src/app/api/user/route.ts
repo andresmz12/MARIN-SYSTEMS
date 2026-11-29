@@ -9,7 +9,7 @@ export async function GET() {
     if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: session.user.actorId },
       select: { id: true, email: true, name: true },
     })
 
@@ -34,7 +34,7 @@ export async function PUT(req: NextRequest) {
     }
 
     const user = await prisma.user.update({
-      where: { id: session.user.id },
+      where: { id: session.user.actorId },
       data: { name: name.trim() },
       select: { id: true, email: true, name: true },
     })

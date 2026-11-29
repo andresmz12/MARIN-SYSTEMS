@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { signOut } from 'next-auth/react'
+import { signOut, useSession } from 'next-auth/react'
 import { useState, useEffect } from 'react'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 
@@ -128,6 +128,8 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
   const pathname = usePathname()
+  const { data: session } = useSession()
+  const isOwner = !session?.user?.role || session.user.role === 'owner'
   const [tradingOpen, setTradingOpen] = useState(pathname.startsWith('/trading'))
   const [personalOpen, setPersonalOpen] = useState(personalItems.some((i) => pathname.startsWith(i.href)))
   const [negociosOpen, setNegociosOpen] = useState(negociosItems.some((i) => pathname.startsWith(i.href)))
@@ -286,10 +288,29 @@ export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
 
         {/* Navigation */}
         <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-          {navLink('/dashboard', 'Dashboard', navIcons['/dashboard'])}
+          {isOwner && navLink('/dashboard', 'Dashboard', navIcons['/dashboard'])}
+          {!collapsed && <p className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-widest text-gray-600">Corporación</p>}
           {navLink('/empresas', 'Empresas', navIcons['/empresas'])}
           {navLink('/agentes', 'Agentes', navIcons['/agentes'])}
 
+          {navGroup(
+            navIcons['/empresas'],
+            'Negocios',
+            negociosItems,
+            negociosOpen,
+            setNegociosOpen,
+          )}
+          {navGroup(
+            navIcons['/content-creator'],
+            'Contenido',
+            contenidoItems,
+            contenidoOpen,
+            setContenidoOpen,
+          )}
+
+          {isOwner && (
+            <>
+          {!collapsed && <p className="px-3 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-widest text-gray-600">Personal · solo tú</p>}
           {/* Trading */}
           <div>
             <button
@@ -339,19 +360,7 @@ export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
             personalOpen,
             setPersonalOpen,
           )}
-          {navGroup(
-            navIcons['/empresas'],
-            'Negocios',
-            negociosItems,
-            negociosOpen,
-            setNegociosOpen,
-          )}
-          {navGroup(
-            navIcons['/content-creator'],
-            'Contenido',
-            contenidoItems,
-            contenidoOpen,
-            setContenidoOpen,
+            </>
           )}
         </nav>
 
@@ -402,56 +411,26 @@ export function Sidebar({ collapsed, onToggleCollapse }: SidebarProps) {
         </div>
       </aside>
 
-      {/* Mobile bottom nav — 5 items max for readability */}
+      {/* Mobile bottom nav: lo de la corporación */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[var(--bg-sidebar)] border-t border-[var(--bg-border)] flex">
-        <Link
-          href="/dashboard"
-          className={`flex-1 flex flex-col items-center justify-center py-3 gap-1 text-[11px] transition-colors ${
-            isActive('/dashboard') ? 'text-cyan-300' : 'text-gray-500 hover:text-gray-300'
-          }`}
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-              d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-          </svg>
-          Dashboard
-        </Link>
-        <Link
-          href="/trading/diario"
-          className={`flex-1 flex flex-col items-center justify-center py-3 gap-1 text-[11px] transition-colors ${
-            pathname.startsWith('/trading') ? 'text-cyan-300' : 'text-gray-500 hover:text-gray-300'
-          }`}
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-              d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
-          </svg>
-          Trading
-        </Link>
-        <Link
-          href="/habitos"
-          className={`flex-1 flex flex-col items-center justify-center py-3 gap-1 text-[11px] transition-colors ${
-            isActive('/habitos') ? 'text-cyan-300' : 'text-gray-500 hover:text-gray-300'
-          }`}
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Hábitos
-        </Link>
-        <Link
-          href="/agenda"
-          className={`flex-1 flex flex-col items-center justify-center py-3 gap-1 text-[11px] transition-colors ${
-            isActive('/agenda') ? 'text-cyan-300' : 'text-gray-500 hover:text-gray-300'
-          }`}
-        >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          Agenda
-        </Link>
+        {([
+          ...(isOwner ? [['/dashboard', 'Inicio']] : []),
+          ['/agentes', 'Agentes'],
+          ['/empresas', 'Empresas'],
+          ['/command-center', 'Command'],
+          ['/reuniones', 'Reuniones'],
+        ] as [string, string][]).map(([href, label]) => (
+          <Link
+            key={href}
+            href={href}
+            className={`flex-1 flex flex-col items-center justify-center py-3 gap-1 text-[11px] transition-colors ${
+              isActive(href) ? 'text-cyan-300' : 'text-gray-500 hover:text-gray-300'
+            }`}
+          >
+            {navIcons[href] ?? navIcons['/empresas']}
+            {label}
+          </Link>
+        ))}
       </nav>
     </>
   )

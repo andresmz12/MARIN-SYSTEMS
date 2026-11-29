@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import { useToast } from '@/components/ui/Toast'
+import { TeamMembers } from '@/components/team/TeamMembers'
 
 export default function ConfiguracionPage() {
   const { data: session, update: updateSession } = useSession()
@@ -49,7 +50,7 @@ export default function ConfiguracionPage() {
     <div className="max-w-2xl space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-white">Configuración</h1>
-        <p className="text-gray-500 text-sm mt-0.5">Gestiona tu perfil y preferencias</p>
+        <p className="text-gray-500 text-sm mt-0.5">Tu perfil y el equipo de la corporación</p>
       </div>
 
       {/* Perfil */}
@@ -92,6 +93,8 @@ export default function ConfiguracionPage() {
           )}
         </div>
       </section>
+
+      {session?.user?.role === 'owner' && <TeamMembers />}
 
       {/* Sesión */}
       <section className="card space-y-4">

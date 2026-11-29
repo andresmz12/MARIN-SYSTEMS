@@ -1957,7 +1957,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
       g.fillRect(0, 0, W, H)
       g.fillStyle = '#e8ecf6'
       g.font = '700 26px sans-serif'
-      g.fillText('Andrés Marín · CEO', 28, 46)
+      g.fillText('Dirección · Corporación Marin', 28, 46)
       g.fillStyle = '#8d9ac0'
       g.font = '500 20px sans-serif'
       g.fillText('Lo que necesita tu decisión hoy', 28, 74)
@@ -2681,7 +2681,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
             if (h && h.distance < 7 && (!best || h.distance < best.dist)) best = { name: o.a.name, dist: h.distance }
           }
           const hc = ray.intersectObject(cg, true)[0]
-          if (hc && hc.distance < 8 && (!best || hc.distance < best.dist)) best = { name: 'Andrés Marín · CEO', dist: hc.distance }
+          if (hc && hc.distance < 8 && (!best || hc.distance < best.dist)) best = { name: 'Dirección · Corporación Marin', dist: hc.distance }
           lookRef.current.textContent = best && !live.current.hideNames ? best.name : ''
           lookRef.current.style.opacity = best && !live.current.hideNames ? '1' : '0'
         }
@@ -2738,8 +2738,8 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
   let popContent: { title: string; subtitle: string; status: string; pill: string; text: string; href?: string; cta: string } | null = null
   if (selectedId === 'ceo') {
     popContent = {
-      title: 'Andrés Marín',
-      subtitle: 'CEO · oficina de cristal',
+      title: 'Dirección',
+      subtitle: 'Corporación Marin · oficina de cristal',
       status: 'En su puesto',
       pill: 'bg-emerald-100 text-emerald-700',
       text: `${ceo.pending} por aprobar · ${ceo.problems} con problemas · ${ceo.working} trabajando`,
@@ -2766,7 +2766,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
 
   return (
     <div ref={hostRef} className="relative h-full w-full overflow-hidden rounded-xl bg-[#dfe9f2]">
-      <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full cursor-grab touch-none active:cursor-grabbing" aria-label="Oficina con las áreas de cada departamento y la oficina de Andrés Marín" />
+      <canvas ref={canvasRef} className="absolute inset-0 block h-full w-full cursor-grab touch-none active:cursor-grabbing" aria-label="Oficina con las áreas de cada departamento y la oficina de Dirección" />
       {followId && !walk && (
         <div className="pointer-events-none absolute inset-0 select-none">
           <div className="pointer-events-auto absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] flex-wrap items-center gap-2 rounded-lg bg-black/65 px-3 py-2 text-[11px] font-semibold text-white backdrop-blur">
@@ -2840,7 +2840,7 @@ export function OfficeScene({ departments, focus, selectedId, statusOf, minutes,
           className="office-label pointer-events-auto absolute flex -translate-x-1/2 -translate-y-full items-center gap-1 whitespace-nowrap rounded-full border border-amber-500/70 bg-white/95 py-px pl-1.5 pr-2 text-[9px] font-bold leading-tight text-amber-800 shadow-sm data-[sel='1']:ring-2 data-[sel='1']:ring-amber-300"
         >
           <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-          Andrés Marín
+          Dirección
         </button>
       </div>
     </div>

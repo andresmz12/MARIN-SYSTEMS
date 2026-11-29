@@ -316,7 +316,7 @@ export async function sendMorningStatusEmail({
   <p style="margin:0 0 18px;color:#a1a1aa;font-size:12px;">Gasto aproximado de IA: ayer $${team.costYesterday.toFixed(2)} · este mes $${team.costMonth.toFixed(2)} (estimado por tokens).</p>`
     : ''
   const html = `<div style="font-family:'Segoe UI',Arial,sans-serif;background:#0f0f0f;padding:32px;color:#e4e4e7;">
-  <h2 style="margin:0 0 8px;">${bad.length === 0 ? '☀️ Buenos días, Andrés' : '⚠️ Buenos días, Andrés'}</h2>
+  <h2 style="margin:0 0 8px;">${bad.length === 0 ? '☀️ Buenos días, equipo' : '⚠️ Buenos días, equipo'}</h2>
   <p style="margin:0 0 16px;color:#a1a1aa;">${intro}</p>
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-top:1px solid #2a2a2a;border-bottom:1px solid #2a2a2a;margin-bottom:18px;">${rows}</table>
   ${teamHtml}

@@ -226,7 +226,7 @@ export function OfficeView({ embedded = false }: { embedded?: boolean }) {
           label: `${d.kind === 'monitoring' ? '🛰️' : d.kind === 'direction' ? '🧭' : '📣'} ${d.name}`,
           n: alerts(d),
           pending: d.kind === 'marketing' ? d.stats[0]?.value ?? 0 : 0,
-        })), { id: 'ceo', label: '👤 Andrés Marín', n: 0, pending: 0 }].map((t) => {
+        })), { id: 'ceo', label: '🏛️ Dirección', n: 0, pending: 0 }].map((t) => {
           const on = t.id === focus
           return (
             <button
@@ -298,7 +298,7 @@ export function OfficeView({ embedded = false }: { embedded?: boolean }) {
         <aside className="space-y-3">
           {ceoSelected && (
             <div className="rounded-xl border border-amber-500/30 bg-zinc-900/70 p-4">
-              <h2 className="flex items-center gap-2 text-[15px] font-bold text-white"><span className="h-3 w-3 rounded-sm bg-amber-400" />Andrés Marín</h2>
+              <h2 className="flex items-center gap-2 text-[15px] font-bold text-white"><span className="h-3 w-3 rounded-sm bg-amber-400" />Dirección</h2>
               <p className="mb-2 text-xs text-zinc-400">CEO · oficina de cristal con vista a todo el piso</p>
               <div className="grid grid-cols-3 gap-2">
                 <div><b className="block font-mono text-xl text-amber-300">{ceoStats.pending}</b><span className="text-[11px] text-zinc-500">por aprobar</span></div>

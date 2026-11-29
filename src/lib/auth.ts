@@ -39,12 +39,21 @@ export const authOptions: NextAuthOptions = {
   pages: { signIn: '/login' },
   callbacks: {
     async jwt({ token, user }) {
-      if (user) token.id = user.id
+      if (user) {
+        // Un miembro del equipo trabaja sobre el espacio del dueño: `id` es el dueño del espacio
+        // (así todas las rutas ven los datos de la corporación) y `actorId` es la persona real.
+        const m = await prisma.workspaceMember.findUnique({ where: { userId: user.id } }).catch(() => null)
+        token.actorId = user.id
+        token.id = m ? m.ownerId : user.id
+        token.role = m ? m.role : 'owner'
+      }
       return token
     },
     async session({ session, token }) {
       if (token && session.user) {
         session.user.id = token.id as string
+        session.user.actorId = (token.actorId as string | undefined) ?? (token.id as string)
+        session.user.role = (token.role as 'owner' | 'admin' | 'editor' | 'viewer' | undefined) ?? 'owner'
       }
       return session
     },
