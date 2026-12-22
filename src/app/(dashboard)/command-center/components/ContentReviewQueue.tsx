@@ -1170,6 +1170,49 @@ export function ContentReviewQueue({ company, onOpenCompanies, teamSlot }: Props
       </>)}
 
       {view === 'approve' && (<>
+      {(() => {
+        // Contenidos con fecha ya vencida (por aprobar o programados): se reprograman uno a uno o todos juntos.
+        const seenG = new Set<string>()
+        const overdue = posts
+          .filter((p) => (p.status === 'pending_review' || p.status === 'approved') && p.scheduledDate && new Date(p.scheduledDate).getTime() < Date.now() && !seenG.has(p.groupId ?? p.id) && !!seenG.add(p.groupId ?? p.id))
+          .sort((a, b) => (a.scheduledDate ?? '').localeCompare(b.scheduledDate ?? ''))
+        if (overdue.length === 0) return null
+        const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(9, 0, 0, 0)
+        const startIso = toLocalInput(tomorrow.toISOString())
+        const applyAll = async () => {
+          const startVal = (document.getElementById('re-start') as HTMLInputElement | null)?.value
+          const every = Math.max(1, Math.min(14, Number((document.getElementById('re-every') as HTMLInputElement | null)?.value) || 1))
+          if (!startVal) { showToast('Elige desde qué fecha', 'error'); return }
+          setBusyId('re-all')
+          try {
+            const base = new Date(startVal)
+            for (let i = 0; i < overdue.length; i++) {
+              const d = new Date(base); d.setDate(d.getDate() + i * every)
+              const res = await fetch(`/api/ceo/content/${overdue[i].id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scheduledDate: d.toISOString() }) })
+              if (!res.ok) throw new Error()
+            }
+            showToast(`${overdue.length} contenidos reprogramados`, 'success')
+            await load()
+          } catch { showToast('No se pudieron reprogramar todos', 'error') } finally { setBusyId(null) }
+        }
+        return (
+          <div className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
+            <h3 className="text-sm font-semibold text-amber-200">⏰ {overdue.length} {overdue.length === 1 ? 'contenido con fecha vencida' : 'contenidos con fecha vencida'}</h3>
+            <p className="text-xs text-zinc-400">Estos ya pasaron su fecha y no saldrán solos. Cámbiales la fecha uno por uno o todos juntos.</p>
+            <div className="flex flex-wrap items-end gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-2.5">
+              <label className="text-xs text-zinc-300">Empezar el<br /><input id="re-start" type="datetime-local" defaultValue={startIso} className="mt-0.5 rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs text-zinc-200" /></label>
+              <label className="text-xs text-zinc-300">Uno cada<br /><span className="mt-0.5 inline-flex items-center gap-1"><input id="re-every" type="number" min={1} max={14} defaultValue={1} className="w-14 rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs text-zinc-200" /> día(s)</span></label>
+              <button disabled={busyId === 're-all'} onClick={applyAll} className="rounded-md border border-amber-500/50 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-500/10 disabled:opacity-50">{busyId === 're-all' ? 'Reprogramando…' : `Reprogramar los ${overdue.length}`}</button>
+            </div>
+            {overdue.map((post) => (
+              <div key={post.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 py-2">
+                <span className="min-w-[160px] flex-1 truncate text-sm text-zinc-200">{post.topic}<span className="ml-2 text-[11px] text-zinc-500">{post.status === 'pending_review' ? 'por aprobar' : 'programado'}</span></span>
+                <input type="datetime-local" key={`${post.id}-${post.scheduledDate}`} defaultValue={toLocalInput(post.scheduledDate)} onBlur={(e) => { if (e.target.value && e.target.value !== toLocalInput(post.scheduledDate)) patch(post.id, { scheduledDate: new Date(e.target.value).toISOString() }, 'Fecha cambiada') }} className="rounded-md border border-amber-500/60 bg-zinc-800 px-2 py-1 text-xs text-zinc-200" />
+              </div>
+            ))}
+          </div>
+        )
+      })()}
       {missingImages.length > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
           <div className="flex-1 min-w-[200px]">
@@ -1233,8 +1276,17 @@ export function ContentReviewQueue({ company, onOpenCompanies, teamSlot }: Props
                   ))}
                 </span>
                 <span className="text-xs text-zinc-500">
-                  {post.company?.name}{post.scheduledDate ? ` · ${new Date(post.scheduledDate).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}
+                  {post.company?.name} · 📅 Publicar:
                 </span>
+                <input
+                  type="datetime-local"
+                  key={`${post.id}-${post.scheduledDate ?? ''}`}
+                  defaultValue={toLocalInput(post.scheduledDate)}
+                  onBlur={(e) => {
+                    if (e.target.value && e.target.value !== toLocalInput(post.scheduledDate)) patch(post.id, { scheduledDate: new Date(e.target.value).toISOString() }, 'Fecha cambiada')
+                  }}
+                  className={`rounded-md border bg-zinc-800 px-2 py-1 text-xs text-zinc-200 ${post.scheduledDate && new Date(post.scheduledDate).getTime() < Date.now() ? 'border-amber-500/60' : 'border-zinc-700'}`}
+                />
               </div>
               <p className="text-xs text-zinc-400">
                 {post.kind && KIND_LABEL[post.kind as PostKind] ? `${KIND_LABEL[post.kind as PostKind]} · ` : post.source === 'recycled' ? '♻️ Reutilizado · ' : ''}{post.source === 'news' ? '📰 Noticia' : 'Tema'}: {post.topic}
@@ -1705,6 +1757,49 @@ export function ContentReviewQueue({ company, onOpenCompanies, teamSlot }: Props
                 </div>
               )
             })}
+          </div>
+        )
+      })()}
+      {(() => {
+        // Contenidos con fecha ya vencida (por aprobar o programados): se reprograman uno a uno o todos juntos.
+        const seenG = new Set<string>()
+        const overdue = posts
+          .filter((p) => (p.status === 'pending_review' || p.status === 'approved') && p.scheduledDate && new Date(p.scheduledDate).getTime() < Date.now() && !seenG.has(p.groupId ?? p.id) && !!seenG.add(p.groupId ?? p.id))
+          .sort((a, b) => (a.scheduledDate ?? '').localeCompare(b.scheduledDate ?? ''))
+        if (overdue.length === 0) return null
+        const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1); tomorrow.setHours(9, 0, 0, 0)
+        const startIso = toLocalInput(tomorrow.toISOString())
+        const applyAll = async () => {
+          const startVal = (document.getElementById('re-start') as HTMLInputElement | null)?.value
+          const every = Math.max(1, Math.min(14, Number((document.getElementById('re-every') as HTMLInputElement | null)?.value) || 1))
+          if (!startVal) { showToast('Elige desde qué fecha', 'error'); return }
+          setBusyId('re-all')
+          try {
+            const base = new Date(startVal)
+            for (let i = 0; i < overdue.length; i++) {
+              const d = new Date(base); d.setDate(d.getDate() + i * every)
+              const res = await fetch(`/api/ceo/content/${overdue[i].id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ scheduledDate: d.toISOString() }) })
+              if (!res.ok) throw new Error()
+            }
+            showToast(`${overdue.length} contenidos reprogramados`, 'success')
+            await load()
+          } catch { showToast('No se pudieron reprogramar todos', 'error') } finally { setBusyId(null) }
+        }
+        return (
+          <div className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
+            <h3 className="text-sm font-semibold text-amber-200">⏰ {overdue.length} {overdue.length === 1 ? 'contenido con fecha vencida' : 'contenidos con fecha vencida'}</h3>
+            <p className="text-xs text-zinc-400">Estos ya pasaron su fecha y no saldrán solos. Cámbiales la fecha uno por uno o todos juntos.</p>
+            <div className="flex flex-wrap items-end gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-2.5">
+              <label className="text-xs text-zinc-300">Empezar el<br /><input id="re-start" type="datetime-local" defaultValue={startIso} className="mt-0.5 rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs text-zinc-200" /></label>
+              <label className="text-xs text-zinc-300">Uno cada<br /><span className="mt-0.5 inline-flex items-center gap-1"><input id="re-every" type="number" min={1} max={14} defaultValue={1} className="w-14 rounded-md border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs text-zinc-200" /> día(s)</span></label>
+              <button disabled={busyId === 're-all'} onClick={applyAll} className="rounded-md border border-amber-500/50 px-3 py-1.5 text-xs font-semibold text-amber-100 hover:bg-amber-500/10 disabled:opacity-50">{busyId === 're-all' ? 'Reprogramando…' : `Reprogramar los ${overdue.length}`}</button>
+            </div>
+            {overdue.map((post) => (
+              <div key={post.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/40 px-3 py-2">
+                <span className="min-w-[160px] flex-1 truncate text-sm text-zinc-200">{post.topic}<span className="ml-2 text-[11px] text-zinc-500">{post.status === 'pending_review' ? 'por aprobar' : 'programado'}</span></span>
+                <input type="datetime-local" key={`${post.id}-${post.scheduledDate}`} defaultValue={toLocalInput(post.scheduledDate)} onBlur={(e) => { if (e.target.value && e.target.value !== toLocalInput(post.scheduledDate)) patch(post.id, { scheduledDate: new Date(e.target.value).toISOString() }, 'Fecha cambiada') }} className="rounded-md border border-amber-500/60 bg-zinc-800 px-2 py-1 text-xs text-zinc-200" />
+              </div>
+            ))}
           </div>
         )
       })()}
